@@ -31,17 +31,43 @@ describe("cli", () => {
     expect(result.stdout).toBe("Hello, World!");
   });
 
-  test("calc prints only the number result", async () => {
-    const result = await runCli(["calc", "2", "+", "3"]);
+  test.each([
+    ["-2.5", "+", "3", "0.5"],
+    ["2", "-", "-3", "5"],
+    ["-1.5", "*", "2", "-3"],
+    ["7.5", "/", "-2.5", "-3"],
+    ["-13", "%", "5", "-3"],
+    ["7.5", "%", "2", "1.5"],
+    ["0", "+", "0", "0"],
+  ])("calc %s %s %s prints %s", async (left, operator, right, expected) => {
+    const result = await runCli(["calc", left, operator, right]);
     expect(result.exitCode).toBe(0);
     expect(result.stderr).toBe("");
-    expect(result.stdout).toBe("5");
+    expect(result.stdout).toBe(expected);
   });
 
-  test("calc computes the modulo of two numbers", async () => {
-    const result = await runCli(["calc", "13", "%", "5"]);
-    expect(result.exitCode).toBe(0);
-    expect(result.stderr).toBe("");
-    expect(result.stdout).toBe("3");
+  test.each(["", "   ", "abc", "NaN", "Infinity", "-Infinity"])(
+    "calc rejects invalid operand %j on either side",
+    async (operand) => {
+      for (const args of [[operand, "+", "3"], ["3", "+", operand]]) {
+        const result = await runCli(["calc", ...args]);
+        expect(result.exitCode).not.toBe(0);
+        expect(result.stdout).toBe("");
+        expect(result.stderr).toContain("error:");
+      }
+    },
+  );
+
+  test.each([
+    [["calc", "2", "^", "3"], "operator"],
+    [["calc", "2", "+"], "missing required argument"],
+    [["calc", "2", "+", "3", "4"], "too many arguments"],
+    [["unknown"], "unknown command"],
+    [["hello", "--unknown"], "unknown option"],
+  ] satisfies [string[], string][])("rejects malformed command %j", async (args, diagnostic) => {
+    const result = await runCli(args);
+    expect(result.exitCode).not.toBe(0);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toContain(diagnostic);
   });
 });
