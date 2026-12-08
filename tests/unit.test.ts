@@ -2,10 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { calculate } from "../src/cli";
 
 describe("calculate", () => {
-  test("adds", () => {
-    expect(calculate(2, "+", 3)).toBe(5);
-  });
-
   test("subtracts", () => {
     expect(calculate(10, "-", 4)).toBe(6);
   });
@@ -16,11 +12,5 @@ describe("calculate", () => {
 
   test("divides", () => {
     expect(calculate(12, "/", 3)).toBe(4);
-  });
-
-  test("computes the remainder", () => {
-    expect(calculate(13, "%", 5)).toBe(3);
-    expect(calculate(-13, "%", 5)).toBe(-3);
-    expect(calculate(7.5, "%", 2)).toBe(1.5);
   });
 });

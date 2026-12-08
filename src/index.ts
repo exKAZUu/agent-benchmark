@@ -26,7 +26,9 @@ program
   .command("calc")
   .description("Calculate a result from two numbers and an operator")
   .argument("<left>", "Left operand", parseNumber)
-  .addArgument(new Argument("<operator>", "Operator").choices(operators))
+  .addArgument(
+    new Argument("<operator>", "Arithmetic operator (% returns the remainder)").choices(operators),
+  )
   .argument("<right>", "Right operand", parseNumber)
   .action((left: number, operator: Operator, right: number) => {
     console.log(calculate(left, operator, right));
